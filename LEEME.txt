@@ -1,0 +1,25 @@
+CALCULADORA DE PROYECTADOS — PAQUETE PWA
+
+CONTENIDO
+- index.html: la calculadora
+- manifest.json: nombre, icono y ajustes de instalación
+- service-worker.js: caché para uso sin conexión
+- icon.svg: icono de la aplicación
+
+IMPORTANTE
+Para que Chrome ofrezca "Instalar aplicación", estos archivos deben estar publicados en una web HTTPS.
+Abrir index.html directamente desde Descargas (file://) no permite instalarla como PWA.
+
+PUBLICACIÓN GRATUITA CON GITHUB PAGES
+1. Entra en https://github.com/ y crea una cuenta o inicia sesión.
+2. Crea un repositorio nuevo llamado calculadora-proyectados.
+3. Sube los cuatro archivos de esta carpeta al nivel principal del repositorio.
+4. En el repositorio, abre Settings > Pages.
+5. En "Build and deployment", elige "Deploy from a branch".
+6. Selecciona la rama main y la carpeta /(root), y guarda.
+7. Espera a que GitHub Pages publique la web. La dirección será parecida a:
+   https://TU-USUARIO.github.io/calculadora-proyectados/
+8. Abre esa dirección en Chrome en el móvil Samsung.
+9. Pulsa ⋮ > Instalar aplicación (o Añadir a pantalla de inicio).
+
+Después de abrirla una vez con conexión, la calculadora podrá funcionar sin conexión.

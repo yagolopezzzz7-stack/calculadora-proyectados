@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10101b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Calculadora de proyectados</title>
+<style>
+  :root { --bg:#10101b; --panel:#1b1b2b; --pink:#ff4fa3; --purple:#8c63ff; --text:#f7f4ff; --muted:#b9b4cc; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; padding:28px 16px; background:radial-gradient(circle at top,#30204d 0,#10101b 55%); color:var(--text); font-family:Arial,Helvetica,sans-serif; }
+  main { width:min(760px,100%); margin:auto; }
+  h1 { font-size:clamp(2.5rem,9vw,5.5rem); line-height:.95; letter-spacing:-3px; text-align:center; margin:24px 0 12px; text-transform:uppercase; text-shadow:0 5px 30px #8c63ff66; }
+  .subtitle { text-align:center; color:var(--muted); margin:0 0 28px; }
+  .panel { background:#1b1b2beF; border:1px solid #ffffff20; border-radius:22px; padding:22px; box-shadow:0 18px 60px #0006; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+  .tab { flex:1; min-width:110px; border:1px solid #ffffff26; background:#29283c; color:var(--text); padding:12px 10px; border-radius:12px; font-weight:700; cursor:pointer; }
+  .tab.active { background:linear-gradient(100deg,var(--purple),var(--pink)); border-color:transparent; }
+  label { display:block; font-weight:700; margin-bottom:9px; }
+  textarea { width:100%; min-height:110px; resize:vertical; border:1px solid #ffffff30; border-radius:14px; padding:15px; background:#11111d; color:white; font:inherit; font-size:16px; outline:none; }
+  textarea:focus { border-color:var(--pink); }
+  .go { width:100%; margin-top:12px; padding:14px; border:0; border-radius:13px; background:linear-gradient(100deg,var(--pink),var(--purple)); color:white; font-size:17px; font-weight:800; cursor:pointer; }
+  .result { display:none; margin-top:22px; padding:20px; border-radius:16px; background:#11111d; border:1px solid #ffffff20; }
+  .result.show { display:block; }
+  .big { font-size:clamp(2.6rem,10vw,4.4rem); font-weight:900; text-align:center; margin:8px 0; color:#ff78b8; }
+  .meter { height:14px; background:#343248; border-radius:99px; overflow:hidden; margin:12px 0 18px; }
+  .fill { height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#8c63ff,#ff4fa3); transition:width .5s; }
+  .result p { color:var(--muted); line-height:1.5; text-align:center; }
+  .small { color:var(--muted); font-size:13px; text-align:center; margin-top:18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Calculadora de proyectados</h1>
+  <p class="subtitle">Escribe tu frase y descubre cuánto te has proyectado. 💀</p>
+  <section class="panel">
+    <nav class="tabs" aria-label="Modos">
+      <button class="tab active" data-mode="proyectados">Proyectados</button>
+      <button class="tab" data-mode="unai">Edición Unai</button>
+      <button class="tab" data-mode="adri">Adri</button>
+    </nav>
+    <label for="phrase">Escribe aquí tu proyectada:</label>
+    <textarea id="phrase" placeholder="Ej.: Si la tinta del boli se acaba, ¿por qué cuando se acabó la tinta de nuestra relación siguió escribiendo a otra persona?"></textarea>
+    <button class="go" id="calculate">CALCULAR</button>
+    <div class="result" id="result" aria-live="polite">
+      <div id="resultTitle" style="text-align:center;font-weight:800"></div>
+      <div class="big" id="score"></div>
+      <div class="meter"><div class="fill" id="fill"></div></div>
+      <p id="description"></p>
+    </div>
+  </section>
+  <p class="small">Calculadora de humor: los resultados son inventados para echarse unas risas, no son mediciones reales.</p>
+</main>
+<script>
+const phrase = document.getElementById('phrase');
+const result = document.getElementById('result');
+const scoreEl = document.getElementById('score');
+const fill = document.getElementById('fill');
+const title = document.getElementById('resultTitle');
+const description = document.getElementById('description');
+let mode = 'proyectados';
+
+document.querySelectorAll('.tab').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    button.classList.add('active');
+    mode = button.dataset.mode;
+    result.classList.remove('show');
+  });
+});
+
+function calculateScore(text) {
+  const words = text.toLowerCase().match(/[a-záéíóúñü]+/g) || [];
+  const emotional = ['amor','relación','relacion','ex','otra','persona','corazón','corazon','vida','destino','siempre','nunca','porqué','porque','boli','tinta'];
+  let points = Math.min(35, words.length * 2);
+  points += Math.min(45, emotional.reduce((sum, word) => sum + (text.toLowerCase().includes(word) ? 9 : 0), 0));
+  if (text.includes('?')) points += 10;
+  if (text.length > 100) points += 10;
+  // Hash makes the score stable for the same phrase.
+  let hash = 0;
+  for (let i=0; i<text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+  points += Math.abs(hash % 11);
+  return Math.max(1, Math.min(100, points));
+}
+
+document.getElementById('calculate').addEventListener('click', () => {
+  const text = phrase.value.trim();
+  if (!text) {
+    phrase.focus();
+    phrase.placeholder = '¡Primero escribe una proyectada!';
+    return;
+  }
+  const score = calculateScore(text);
+  result.classList.add('show');
+  fill.style.width = score + '%';
+
+  if (mode === 'proyectados') {
+    title.textContent = 'NIVEL DE PROYECCIÓN';
+    scoreEl.textContent = score + '%';
+    description.textContent = score >= 80 ? 'Esto ya no es una indirecta: es una tesis doctoral en proyectarse.' :
+      score >= 50 ? 'Hay bastante proyección. La frase viene cargadita.' :
+      score >= 25 ? 'Una proyectada respetable. Se empieza a notar.' :
+      'Proyección suave. Todavía estás a tiempo de disimular.';
+  } else if (mode === 'unai') {
+    const count = Math.max(1, Math.round(score / 10));
+    title.textContent = 'EDICIÓN UNAI · PROYECTADOS DETECTADOS';
+    scoreEl.textContent = count + (count === 1 ? ' proyectado' : ' proyectados');
+    description.textContent = 'La frase que has escrito contiene ' + count + ' nivel(es) de proyectada según el detector Unai.';
+  } else {
+    const drama = Math.max(1, Math.ceil(score / 20));
+    const reactions = ['Te cae una mirada de decepción legendaria.','Te toca escuchar un «¿pero qué dices?» durante cinco minutos.','Te nombran oficialmente ministro de las indirectas.','Te ponen la frase en el grupo para analizarla.','Te llevas el premio a la película mental del año.'];
+    title.textContent = 'EDICIÓN ADRI · CONSECUENCIA FICTICIA';
+    scoreEl.textContent = drama + '/5 de drama';
+    description.textContent = reactions[Math.min(4, drama - 1)] + ' (Todo de broma: aquí no hay golpes reales.)';
+  }
+});
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
